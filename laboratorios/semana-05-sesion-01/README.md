@@ -21,17 +21,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué tipo de dato y qué patrón de consulta hacen que un equipo prefiera un data warehouse en vez de un data lake?**
 
-_(tu respuesta)_
+Datos estructurados con un esquema conocido de antemano y consultas analíticas repetidas (reportes, dashboards con SQL), donde importan la consistencia y la velocidad de consulta.
 
 **¿Y qué tipo de dato y qué patrón de consulta hacen que un equipo prefiera un data lake?**
 
-_(tu respuesta)_
+Datos crudos de cualquier formato (semiestructurados o no estructurados: logs, JSON, imágenes) guardados sin esquema fijo, con usos que todavía no se conocen, como exploración o machine learning.
 
 ## Pregunta de apertura
 
 Un equipo de finanzas necesita generar el mismo reporte de ventas todos los lunes, con columnas fijas (fecha, producto, monto), para cargarlo directo a un dashboard. Un equipo de machine learning recolecta clics, logs de la aplicación e imágenes de producto, en formatos distintos, sin saber todavía qué de todo eso va a usar en un modelo futuro. ¿Cuál de los dos necesita un data warehouse, y cuál un data lake?
 
-_(tu respuesta)_
+Finanzas necesita un data warehouse: reporte fijo, columnas conocidas, consulta repetida. El equipo de machine learning necesita un data lake: formatos distintos y usos futuros desconocidos.
 
 ## Ejercicio 1: un warehouse local con pedidos y clientes
 
@@ -44,37 +44,37 @@ python3 ejercicio1_warehouse.py
 
 **Respuesta 1 (TODO 1), antes de ver la solución:** sin el TODO 1, `SHOW TABLES` sale vacío y aun así el Paso 3 devuelve filas. ¿De dónde las está leyendo? ¿Qué cambia cuando `pedidos` es una tabla del warehouse?
 
-_(tu respuesta)_
+Del CSV directamente: `read_csv_auto('pedidos.csv')` lee el archivo en cada consulta. Cuando `pedidos` es una tabla, los datos quedan guardados dentro de `almacen.duckdb`, con tipos fijos, y las consultas ya no dependen del CSV.
 
 **Respuesta 2 (TODO 1):** con la tabla ya creada, si alguien edita `pedidos.csv`, ¿la tabla `pedidos` se actualiza sola, o hay que volver a cargarla?
 
-_(tu respuesta)_
+No se actualiza sola: la tabla es una copia del CSV al momento de cargarla. Hay que volver a cargarla (`CREATE OR REPLACE TABLE`).
 
 **Respuesta 3 (TODO 3):** sin el TODO 3, el Paso 3 devuelve 10 filas, una por pedido. ¿Cuántas esperas después de agregar por categoría?
 
-_(tu respuesta)_
+3, una por categoría: electrónica, hogar y ropa.
 
 **Respuesta 4 (TODO 4):** ni `pedidos` ni `clientes` responden por separado "¿cuánto se vendió por ciudad?". ¿Qué instrucción de SQL las combina, y por qué columna?
 
-_(tu respuesta)_
+`JOIN` (un `INNER JOIN`) entre `pedidos` y `clientes` por `id_cliente`, y después `GROUP BY ciudad`.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota los números que no esperabas)_
+Paso 1: aparece la tabla `pedidos`. Paso 2: 10 filas. Paso 3: electrónica 4 pedidos y 3148.0, hogar 3 y 153.0, ropa 3 y 144.0. Paso 4: Quito 2324.5, Guayaquil 994.5, Cuenca 126.0.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin registro: esta sesión fue antes de que el curso usara este repositorio, y no guardé mi voto.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 ## Ejercicio 2: ventas por categoría
 
@@ -86,15 +86,15 @@ python3 ejercicio2_ventas.py
 
 **Respuesta 1:** en el Paso 3 aparece un `id_producto` que no está en `productos.csv`. ¿Cuál, y qué le pasa a esa venta en el `JOIN` del Paso 4?
 
-_(tu respuesta)_
+`P9`: aparece en `ventas` (4 unidades) pero no en `productos.csv`. En el `JOIN` del Paso 4 esa venta desaparece, porque el `INNER JOIN` solo conserva filas con pareja en las dos tablas.
 
 **Respuesta 2:** el monto total del Paso 4 no incluye esa venta, y la consulta no dio ningún error. ¿Cómo te darías cuenta de esto en un warehouse con millones de filas?
 
-_(tu respuesta)_
+Comparando conteos antes y después del `JOIN` (como el TODO 5: 12 ventas contra 11 unidas), o con una prueba de integridad referencial que busque `id_producto` de ventas sin pareja en productos (`LEFT JOIN ... WHERE p.id_producto IS NULL`). En dbt sería una prueba `relationships`.
 
 **Si terminas antes:** ¿qué tipo de `JOIN` conservaría esa venta en el resultado, y qué valor tendría su `categoria`?
 
-_(tu respuesta)_
+Un `LEFT JOIN` desde `ventas`: la venta de P9 se conserva y su `categoria` queda en `NULL`.
 
 ## Ejercicio 3: el warehouse de tu propio proyecto
 
@@ -104,19 +104,19 @@ Carga el archivo real que tu pipeline orquestado (Semana 4, Sesión 1) genera pa
 
 Reemplaza el nombre del archivo `.duckdb`, la ruta de tu CSV (o el formato que tu proyecto genere) y el nombre de la tabla.
 
-_(tu nombre de archivo `.duckdb` y de tabla elegidos)_
+Archivo `grantmatch.duckdb` y tabla `pares`, en `psets/proyecto/warehouse/construir_warehouse.py`.
 
 ### Paso 2: primera consulta, cuántas filas cargaste (5 minutos)
 
 Confirma que el número de filas coincide con lo que esperabas de tu archivo de origen.
 
-_(cuántas filas cargaste, y si coincide con lo esperado)_
+100.000 filas, las mismas que `data/processed/pares_proyecto.csv` (50.000 pares pertinentes y 50.000 negativos). Coincide.
 
 ### Paso 3: una agregación que responda una pregunta real de tu proyecto (10 minutos)
 
 Elige una columna categórica de tu dataset y agrégala con `GROUP BY`, pensando en una pregunta que de verdad te interese para tu proyecto, no una agregación arbitraria.
 
-_(tu consulta, qué pregunta responde, y qué encontraste)_
+Por país del financiador, cuántos pares pertinentes hay y en qué fracción un autor es del mismo país que el financiador (`GROUP BY funder_country_code`). Estados Unidos tiene 18.795 pares pertinentes y China 11.361; en todos los países, entre 88 % y 96 % de los pares pertinentes tienen un autor del país del financiador. Por eso `funder_en_pais_autor` termina siendo la feature más fuerte del modelo.
 
 ## Antes de la próxima sesión
 
@@ -124,4 +124,4 @@ Ya tienes tus datos en un warehouse y corriste tus primeras consultas.
 
 Pregunta: si mañana necesitas ese mismo tipo de consulta pero con una columna calculada nueva, y la próxima semana alguien más del equipo necesita otra variación de la misma lógica, ¿qué pasa si cada quien la escribe como un SQL nuevo desde cero?
 
-_(tu respuesta)_
+Cada quien termina con su propia versión de la misma lógica, que se desalinea: definiciones distintas del mismo número, errores que se corrigen en un SQL y no en los demás. Hace falta definir la lógica una sola vez, versionada y reutilizable, que es lo que hace dbt con modelos encadenados.

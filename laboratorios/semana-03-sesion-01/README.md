@@ -18,17 +18,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué diferencia hay entre una imagen de Docker y un contenedor?**
 
-_(tu respuesta)_
+La imagen es la plantilla de solo lectura (sistema, librerías y código empaquetados en capas); el contenedor es una instancia de esa imagen corriendo, con su propia capa de escritura.
 
 **¿Qué captura Docker, además de las librerías de Python, que un `requirements.txt` por sí solo no captura?**
 
-_(tu respuesta)_
+El sistema operativo y sus librerías del sistema, la versión exacta de Python, las variables de entorno y el comando con que se corre el programa.
 
 ## Pregunta de apertura
 
 ¿Por qué un notebook que corre perfecto en mi laptop podría fallar por completo en la tuya, aunque ambos tengan el mismo código?
 
-_(tu respuesta)_
+Por diferencias de ambiente: otra versión de Python o de pandas, otro sistema operativo, librerías del sistema que faltan, o rutas y archivos que solo existen en mi laptop.
 
 ## Ejercicio 1: la imagen de un script con pandas y datos
 
@@ -42,37 +42,37 @@ docker run procesar-ventas
 
 **Respuesta 1, antes de ver la solución:** el Dockerfile fija `python:3.11-slim` y no solo `python`. ¿Qué cambiaría en un año si dijera solo `python`?
 
-_(tu respuesta)_
+`python` apunta a la última versión: en un año podría ser Python 3.13 o 3.14, con otra imagen base, y algunas librerías o versiones fijadas podrían dejar de instalarse o comportarse distinto.
 
 **Respuesta 2 (TODO 1):** si cambias una línea de `procesar.py` y vuelves a construir, ¿qué pasos se repiten? ¿Cómo reordenarías las líneas para que `pip install` no se repita?
 
-_(tu respuesta)_
+Con `COPY . .` antes de `pip install`, cualquier cambio en el código invalida la caché desde esa línea y se repite la instalación. Reordenado: `COPY requirements.txt .`, después `RUN pip install`, y al final `COPY procesar.py .`.
 
 **Respuesta 3 (TODO 2):** `docker run procesar-ventas` termina sin imprimir nada y sin error. ¿Qué le falta a la imagen?
 
-_(tu respuesta)_
+Un comando por defecto: le falta `CMD ["python", "procesar.py"]`. Sin él, la imagen hereda el `CMD` de `python:3.11-slim`, que abre el intérprete y termina enseguida porque no hay terminal interactiva.
 
 **Respuesta 4 (TODO 3, el comando de `docker run`):** con los TODO 1 y 2 resueltos, la imagen solo copia `procesar.py`. ¿Encuentra `datos/ventas.csv` al correr? Y si lo encontrara, ¿dónde quedaría `resumen_ventas.csv` cuando el contenedor termina?
 
-_(tu respuesta)_
+No: la imagen ya no trae `datos/`, así que falla al no encontrar `datos/ventas.csv`. Y si lo encontrara, `resumen_ventas.csv` quedaría dentro del sistema de archivos del contenedor y no en mi carpeta. Por eso se monta la carpeta con un volumen: `docker run -v "$(pwd)/datos:/app/datos" procesar-ventas`.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota el Dockerfile final, el comando con `-v`, y lo que no esperabas)_
+Dockerfile final en `starter/ejercicio1/Dockerfile` (dependencias antes que código y `CMD`). Comando: `docker run -v "$(pwd)/datos:/app/datos" procesar-ventas`. Resultado del script: monitor 409.99, teclado 117.50, mouse 33.50, guardado en `datos/resumen_ventas.csv`. Nota: esta entrega la corrí con Python directamente (no tenía Docker en esa máquina); el `docker build` queda por comprobar en el Codespace.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin registro: esta sesión fue antes de que el curso usara este repositorio, y no guardé mi voto.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 ## Ejercicio 2: la imagen de un resumen de clientes
 
@@ -89,15 +89,15 @@ bash comprobar.sh
 
 **Respuesta 1:** ¿qué comando usaste en el TODO 5? ¿Qué significa, entonces, que `CMD` sea el comando "por defecto"?
 
-_(tu respuesta)_
+`docker run -v "$(pwd)/datos:/app/datos" resumir-clientes python contar_filas.py`. `CMD` es solo lo que corre si no le paso otro comando: lo que escribo después del nombre de la imagen lo reemplaza.
 
 **Respuesta 2:** si borras `datos/clientes_por_ciudad.csv` de tu carpeta y corres la imagen otra vez sin `-v`, ¿qué pasa?
 
-_(tu respuesta)_
+El script corre dentro del contenedor y escribe `clientes_por_ciudad.csv` en su propio sistema de archivos, pero el archivo no vuelve a aparecer en mi carpeta: sin `-v` no hay conexión con ella, y el archivo se pierde con el contenedor.
 
 **Si terminas antes:** `contar_filas.py` no usa pandas. ¿Valdría la pena una imagen aparte para él, sin `pip install`? ¿Qué ganarías y qué perderías?
 
-_(tu respuesta)_
+Ganaría una imagen más liviana y rápida de construir, sin pandas. Perdería simplicidad: dos imágenes que mantener y versionar para un script que ya cabe en la otra. Para algo tan pequeño no vale la pena.
 
 ## Ejercicio 3: el Dockerfile de tu propio proyecto
 
@@ -107,7 +107,7 @@ Usa el mismo patrón de los Ejercicios 1 y 2, aplicado al ambiente de tu proyect
 
 Lista las librerías externas que tu proyecto necesita (lo que normalmente instalarías con `pip install`). Si todavía no tienes un `requirements.txt`, créalo ahora con esa lista, en `psets/proyecto/`, al lado del Dockerfile. Fija la versión de cada librería (`pandas==2.2.2`, no solo `pandas`), como el `requirements.txt` de la raíz del repositorio: sin versión, la imagen que construyas en un mes puede traer una librería distinta de la que probaste hoy.
 
-_(tu lista de dependencias)_
+Las dependencias del servicio del proyecto, con versión fija, están en `psets/proyecto/servicio/requirements.txt`: fastapi==0.115.4, uvicorn==0.32.0, pydantic==2.9.2, numpy==1.26.4, pandas==2.2.2, scikit-learn==1.5.2, joblib==1.4.2. El Dockerfile del proyecto quedó en `psets/proyecto/servicio/Dockerfile` (PSet 4), con dependencias antes que código.
 
 ### Paso 2: completa el Dockerfile (10 minutos)
 
@@ -122,7 +122,7 @@ docker run <con -v si tu proyecto usa datos> <nombre-de-tu-proyecto>
 
 Confirma que el resultado dentro del contenedor coincide con correr tu código directamente en tu máquina.
 
-_(qué verificaste, y si encontraste alguna diferencia)_
+No lo verifiqué en esta sesión: el contenedor del proyecto se construyó y probó después, en la Semana 12 (`docker build -f servicio/Dockerfile -t grantmatch-servicio .`), y `/salud` responde la versión del modelo igual que corriendo el servicio directamente.
 
 ## Antes de la próxima sesión
 
@@ -130,4 +130,4 @@ Ya tienes tu proyecto empaquetado en una imagen reproducible.
 
 Pregunta: ¿qué pasa si necesitas provisionar el almacenamiento de datos donde ese contenedor va a leer y escribir, sin hacerlo a mano cada vez?
 
-_(tu respuesta)_
+Lo describiría también como código, con infraestructura como código (Docker Compose o Terraform): la base de datos y sus volúmenes se crean con un comando y quedan versionados junto al proyecto.

@@ -47,7 +47,7 @@ Marca cada casilla solo después de correr el comando real, no antes.
 
 _Respuesta: ¿coincidió el resultado del contenedor con el resultado sin Docker? Si no, ¿qué diferencia encontraste?_
 
-_(tu respuesta)_
+En GrantMatch la integración no se hizo con la cadena DuckDB de esta guía sino con la del PSet 2 del grupo (Snowflake + dbt + Spark, orquestados por Kestra). La imagen de ese pipeline es la de `dbt` y `spark` del compose del grupo; no hice la comparación contenedor contra script directo en esta sesión.
 
 **Etapa 2, infraestructura:**
 - [ ] `docker compose up -d` (o `terraform apply`) levanta tu base de datos sin error
@@ -55,7 +55,7 @@ _(tu respuesta)_
 
 _Respuesta: ¿qué le pasó a tu ingesta en el primer intento de conexión, antes del reintento?_
 
-_(tu respuesta)_
+El pipeline del grupo se conecta a Snowflake, no a un Postgres local, así que no hubo una carrera con la base arrancando. Los fallos de conexión se resolvieron con el `retry` del flow (5 intentos cada 30 segundos).
 
 **Etapa 3, orquestación:**
 - [ ] tu flow de Kestra ejecuta sin error, con el tag de imagen actual de la Etapa 1
@@ -63,7 +63,7 @@ _(tu respuesta)_
 
 _Respuesta: si reconstruiste tu imagen de Docker después de crear el flow, ¿tuviste que actualizar algo en el flow para que usara la versión nueva?_
 
-_(tu respuesta)_
+El flow corre dbt y Spark con `docker:27-cli` sobre los contenedores del compose (`pset2-dbt`), así que al reconstruir esas imágenes no hubo que cambiar el flow: usa el nombre del contenedor, no un tag.
 
 **Etapa 4, calidad:**
 - [ ] cada decisión de limpieza de tu notebook de diagnóstico está en tu script de limpieza, y el script corre de principio a fin con `python3`, sin abrir el notebook
@@ -72,7 +72,7 @@ _(tu respuesta)_
 
 _Respuesta: ¿cuántos duplicados o valores mal tipados encontraste esta vez, corriendo contra tu histórico ya acumulado?_
 
-_(tu respuesta)_
+La limpieza vive en la capa silver de dbt, no en un `limpiar.py`. El perfilado `warehouse/dbt/analyses/data_quality_profile.sql` documenta los problemas con ids (A01-A15, F01-F03, T01-T02, W01-W09); no tengo los conteos de esa corrida a mano.
 
 **Etapa 5, warehouse:**
 - [ ] tu script de carga apunta al archivo LIMPIO (Etapa 4), no al crudo
@@ -80,7 +80,7 @@ _(tu respuesta)_
 
 _Respuesta: ¿coincidieron las dos cuentas? Si no, ¿en qué paso se perdieron o se duplicaron filas?_
 
-_(tu respuesta)_
+El equivalente local de esta etapa es `warehouse/construir_warehouse.py`: carga `data/processed/pares_proyecto.csv` (ya limpio, exportado de la OBT) y cuenta 100.000 filas, igual que el archivo.
 
 **Etapa 6, modelado con dbt:**
 - [ ] `dbt debug --profiles-dir .` confirma la conexión al mismo archivo `.duckdb` de la Etapa 5
@@ -88,7 +88,7 @@ _(tu respuesta)_
 
 _Respuesta: ¿qué ruta tenía tu `profiles.yml`, y era relativa a la carpeta desde donde corriste el comando?_
 
-_(tu respuesta)_
+El `profiles.yml` del proyecto apunta a Snowflake con credenciales del `.env` (`{{ env_var(...) }}`), no a un `.duckdb`, y se corre desde `warehouse/dbt` dentro del contenedor `pset2-dbt` con `--profiles-dir .`.
 
 **Etapa 7, batch con Spark:**
 - [ ] tu job de Spark lee el mismo archivo limpio de la Etapa 4
@@ -96,7 +96,7 @@ _(tu respuesta)_
 
 _Respuesta: ¿coincidió el número? Si no coincidió, ¿la diferencia viene de un archivo de entrada distinto, o de una transformación distinta?_
 
-_(tu respuesta)_
+Sí. `procesamiento/job_spark.py` lee el mismo `pares_proyecto.csv` y la fracción de pares pertinentes con financiador del mismo país coincide exactamente con pandas en los 96 países (diferencia 0).
 
 **Etapa 8, streaming (opcional):**
 - [ ] si tu proyecto justifica reaccionar en tiempo real, tu productor y consumidor corren contra el broker de Redpanda de la Semana 6, Sesión 2
@@ -104,7 +104,7 @@ _(tu respuesta)_
 
 _Respuesta:_
 
-_(tu respuesta)_
+GrantMatch no justifica streaming: recomendar un award no pierde valor con datos de un día, y OpenAlex llega en bloques. Lo dejé documentado en la Semana 6, Sesión 2.
 
 ## Antes de la próxima sesión
 

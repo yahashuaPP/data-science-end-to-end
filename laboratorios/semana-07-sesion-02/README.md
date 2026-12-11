@@ -16,51 +16,51 @@ Si una categoría ya te quedó completamente clara, escribe "sin pregunta" y seg
 
 **Formulación de problemas (Semanas 1-2):**
 
-_(tu pregunta, o "sin pregunta")_
+¿Cómo se define el umbral de decisión cuando el costo de los errores no se conoce y hay que aproximarlo (por ejemplo, el 10 a 1 de GrantMatch)?
 
 **Contenedores e infraestructura como código (Semana 3):**
 
-_(tu pregunta, o "sin pregunta")_
+Sin pregunta.
 
 **Orquestación y calidad de datos (Semana 4):**
 
-_(tu pregunta, o "sin pregunta")_
+¿Cómo se hace un backfill en Kestra para un rango largo sin saturar la fuente?
 
 **Warehouse y modelado analítico (Semana 5):**
 
-_(tu pregunta, o "sin pregunta")_
+Sin pregunta.
 
 **Procesamiento batch y streaming (Semana 6):**
 
-_(tu pregunta, o "sin pregunta")_
+¿En qué tamaño de datos empieza a convenir Spark sobre DuckDB en una sola máquina?
 
 **Integración de principio a fin (Semana 7, Sesión 1):**
 
-_(tu pregunta, o "sin pregunta")_
+¿Cómo se prueba de punta a punta un pipeline que depende de un servicio externo (Snowflake) dentro de GitHub Actions?
 
 ## Durante el turno de preguntas
 
 Espacio para anotar, de las preguntas de tus compañeros, la que más te sirvió a ti también (la que resolvió algo que no habías anotado como tu propia pregunta):
 
-_(tu respuesta)_
+Esta sesión fue antes de que el curso usara este repositorio y no la registré aquí.
 
 ## Discusión complementaria, contrato de datos
 
 **Antes de la discusión, a partir de la lectura:** según el artículo de IBM, ¿qué distingue a un contrato de datos de la documentación tradicional de un esquema?
 
-_(tu respuesta)_
+Un contrato de datos no solo describe el esquema: es un acuerdo explícito y verificable entre productor y consumidor sobre esquema, significado, calidad y frecuencia de los datos, con responsables, que se valida automáticamente y se versiona. La documentación de esquema describe y no obliga a nada.
 
 **Pregunta de la discusión:** ¿qué garantiza un contrato de datos entre el equipo que produce y el equipo que consume un pipeline, que una prueba de dbt corriendo en silencio no garantiza por sí sola?
 
-_(tu respuesta, antes de la discusión en clase)_
+Que el productor se compromete a no romper el acuerdo sin avisar: los cambios se negocian y versionan antes de publicarse. Una prueba de dbt solo detecta el problema después de que pasó, y si corre en silencio nadie se entera ni sabe a quién reclamar.
 
 **Después de la discusión, ¿qué agregarías o cambiarías de tu respuesta?**
 
-_(tu respuesta)_
+Que el contrato también define a quién se avisa y qué pasa cuando una prueba falla; sin eso, la prueba detecta pero nadie actúa.
 
 **Aplicado a tu propio proyecto:** de las pruebas `unique`/`not_null` que ya escribiste en el `schema.yml` de dbt (Semana 5, Sesión 2), elige una columna de tu warehouse cuyo significado exacto no queda claro solo con el nombre de la columna (¿una fecha en qué huso horario? ¿un monto con o sin impuesto?). Escribe, en una frase, la aclaración que le harías a alguien que fuera a consumir esa tabla sin haber visto tu código.
 
-_(tu respuesta)_
+`amount_usd` en `fact_awards`: no es una conversión de moneda. Es el monto total del award solo cuando el award está en dólares (igual a `amount`), y es nulo para cualquier otra moneda o cuando el monto es cero o negativo (`is_amount_invalid`); sumarlo no da el financiamiento total, solo el de los awards en USD.
 
 ## Antes de la próxima sesión
 

@@ -12,11 +12,11 @@ Lectura:
 
 **Según el artículo, ¿en qué se diferencia construir un sistema de machine learning de construir software tradicional?**
 
-_(tu respuesta)_
+En el software tradicional el programador escribe las reglas; en machine learning las reglas se aprenden de los datos. Por eso el comportamiento del sistema depende de los datos, es probabilístico, y hay que evaluarlo y vigilarlo con datos y métricas, no solo con pruebas de código.
 
 **¿Qué fase necesita un proyecto de machine learning que no existiría si el mismo sistema se construyera con reglas escritas a mano?**
 
-_(tu respuesta)_
+La de conseguir y preparar datos etiquetados para entrenar, y la de monitorear el modelo en producción: con reglas escritas a mano no hay entrenamiento ni deriva de datos que vigilar.
 
 ## Las siete fases del ciclo de vida
 
@@ -32,7 +32,7 @@ Anota, en una frase, qué implica cada fase mientras se explica:
 
 **¿Qué significa que el ciclo sea iterativo? Da un ejemplo de una fase que regresa a otra.**
 
-_(tu respuesta)_
+Que las fases no se recorren una sola vez: lo que se aprende en una fase obliga a volver a otra. Por ejemplo, en el monitoreo se detecta deriva y se vuelve a conseguir datos recientes y reentrenar.
 
 ## Ejercicio 1: un filtro de spam
 
@@ -40,15 +40,15 @@ Enunciado: un servicio de correo quiere construir un filtro de spam.
 
 **Respuesta 1, antes de ver la solución:** ¿qué datos necesita este proyecto, y de dónde sale la etiqueta "spam" o "no spam" de cada correo?
 
-_(tu respuesta)_
+Correos con su contenido, remitente y metadatos. La etiqueta sale de los usuarios: cuando marcan un correo como spam, o lo sacan de la carpeta de spam.
 
 **Respuesta 2:** de las siete fases, ¿cuál crees que es la más fácil de subestimar en este proyecto? ¿Por qué?
 
-_(tu respuesta)_
+El monitoreo: los spammers cambian sus mensajes justamente para evadir el filtro, así que el modelo envejece rápido aunque haya funcionado bien al principio.
 
 **Las siete fases, tal como las resuelvo yo:**
 
-_(anota aquí qué implica cada fase para el filtro de spam, mientras se revisan en clase)_
+1. Formular: mover a spam los correos no deseados sin perder correos legítimos. 2. Datos: correos marcados por los usuarios. 3. Features: texto, remitente, enlaces, metadatos. 4. Modelo: clasificador evaluado con precisión (un falso positivo esconde un correo importante). 5. Desplegar: puntuar cada correo al llegar. 6. Monitorear: tasa de marcado manual y deriva del texto. 7. Comunicar: explicar al usuario por qué un correo fue a spam.
 
 ## Ejercicio 2: Zillow Offers
 
@@ -56,29 +56,29 @@ Enunciado: Zillow, la plataforma inmobiliaria más grande de Estados Unidos, ope
 
 **Respuesta 1, antes de ver la solución:** el modelo funcionó lo suficientemente bien como para escalar el negocio a miles de compras antes de fallar. ¿Qué te dice eso sobre si la falla estuvo en la fase de desarrollo del modelo?
 
-_(tu respuesta)_
+Que el modelo en sí no era el problema principal: si funcionó bien en desarrollo y a escala por un tiempo, la falla estuvo en cómo se usó y se vigiló en un mercado que cambió.
 
 **Respuesta 2:** ¿en qué fase ubicas el origen de la falla? Nombra el hecho del caso que sostiene tu respuesta.
 
-_(tu respuesta)_
+En el monitoreo, junto con la formulación del problema de negocio. Hecho: en un solo trimestre Zillow compró 9,680 casas que no pudo revender al precio esperado. Siguió comprando a escala mientras el mercado cambiaba, sin un control que frenara las compras.
 
 **El recorrido completo, tal como lo resuelvo yo:**
 
-_(anota aquí qué hizo Zillow en cada fase y en cuál se originó la falla, mientras se revisa en clase)_
+Formular: comprar casas a un precio del modelo y revenderlas con margen. Datos y features: datos de mercado inmobiliario. Modelo: estimación de precios que funcionó bien en desarrollo. Desplegar: el modelo fijaba ofertas de compra a escala. Monitorear: no hubo un control que comparara el precio esperado de reventa con el real a tiempo. Comunicar: el cierre se anunció el 2 de noviembre de 2021, con pérdida de 304 millones. La falla se originó en no definir cómo vigilar el negocio, no en desarrollar el modelo.
 
 ## Durante el ConcepTest
 
 **Tu voto** (A, B, C o D):
 
-_(tu voto)_
+Sin registro: esta sesión fue antes de que el curso usara este repositorio, y no guardé mi voto.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 ## Ejercicio 3: mapear un caso al ciclo de vida
 
@@ -96,4 +96,4 @@ El criterio es el mismo de la diapositiva 12: ubicar un evento en una fase exige
 
 Pregunta: si la falla de Zillow estuvo en cómo se vigiló el problema de negocio y no en el modelo en sí, ¿qué tendría que haber estado definido desde el principio del proyecto para detectar el problema antes de que costara 304 millones de dólares?
 
-_(tu respuesta)_
+Una métrica de negocio y un umbral desde el inicio: el margen real de reventa por casa (precio de venta contra precio de compra) y el inventario sin vender, con un umbral que detuviera las compras automáticas si se cumplía unas semanas seguidas.

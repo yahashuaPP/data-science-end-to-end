@@ -23,17 +23,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué diferencia hay entre encadenar scripts con un cron job y usar una herramienta de orquestación?**
 
-_(tu respuesta)_
+Un cron solo dispara comandos a una hora; un orquestador además conoce las dependencias entre tareas, guarda el estado y el historial de cada ejecución, reintenta las que fallan, permite recuperar fechas pasadas (backfill) y avisa cuando algo falla.
 
 **¿Por qué un cron job, que solo dispara un comando a una hora fija, no resuelve por sí solo el problema de un pipeline que falla a mitad de camino?**
 
-_(tu respuesta)_
+Porque si falla a la mitad, el cron no lo sabe: no reintenta, no registra qué paso falló ni deja recuperar esa fecha. El siguiente disparo corre como si nada, y el hueco en los datos queda sin que nadie lo note.
 
 ## Pregunta de apertura
 
 Tu script de ingesta corre perfecto cuando tú lo ejecutas a las 10 de la mañana, mirando la pantalla. Si tiene que correr todos los días a las 3 de la madrugada, sin que nadie esté despierto para revisarlo, ¿qué cosas pueden salir mal que hoy nunca has visto fallar?
 
-_(tu respuesta)_
+Que la fuente no responda a esa hora o esté en mantenimiento, que el archivo del día todavía no esté listo, que se acabe el espacio o la memoria, que cambie una credencial, o que falle a la mitad y deje datos cargados a medias, sin nadie que lo vea.
 
 ## Ejercicio 1: la ingesta diaria de una fuente inestable
 
@@ -48,33 +48,33 @@ Después, en Kestra (`localhost:8080`, sección Flows), abre `proyecto.ingesta` 
 
 **Respuesta 1, antes de ver la solución:** después de presionar "Execute" tres veces, ¿tienes un flow o tres? ¿Una ejecución o tres? ¿Cuántas esperas que fallen?
 
-_(tu respuesta)_
+Un flow y tres ejecuciones. Como la fuente falla la mitad de las veces y todavía no hay reintentos, espero que fallen una o dos de las tres.
 
 **Respuesta 2 (TODO 1):** ¿qué le agregarías al flow para que una falla de la fuente no dependa de que alguien lo vuelva a correr a mano?
 
-_(tu respuesta)_
+Un `retry` en el task: hasta 3 intentos con 10 segundos entre cada uno, para que una falla momentánea de la fuente se resuelva sola.
 
 **Respuesta 3 (TODO 3):** con el trigger agregado, si la ejecución de una noche agota sus reintentos y falla, ¿la ejecución programada de la noche siguiente también falla, o corre normal?
 
-_(tu respuesta)_
+Corre normal. Cada ejecución programada es independiente: la falla de una noche no hereda nada a la siguiente. La fecha fallida queda como un hueco que se recupera con un backfill.
 
 **Lo que confirmó la ejecución, TODO por TODO:**
 
-_(anota cuántos intentos viste en los logs, y qué fecha imprimió el backfill)_
+Con el retry, varias ejecuciones necesitaron 2 o 3 intentos antes de terminar en SUCCESS. El echo imprime `trigger.date` en las programadas y la fecha de inicio en las manuales; en un backfill imprime la fecha que se recupera, no la de hoy. Flow final en `starter/ejercicio1/flow_ingesta.yml`. Esta entrega la completé después de la sesión y no tengo los logs de esa corrida.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin registro: esta sesión fue antes de que el curso usara este repositorio, y no guardé mi voto.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 ## Ejercicio 2: la ingesta semanal de una estación de clima
 
@@ -95,15 +95,15 @@ python3 comprobar.py
 
 **Respuesta 1:** en los logs de una ejecución del backfill, ¿qué fecha recibió `ingesta_clima.py`: la de hoy, o la del lunes que se estaba recuperando? ¿Qué pasaría si el script usara la fecha de hoy?
 
-_(tu respuesta)_
+Debe recibir la fecha del lunes que se recupera, porque el comando pasa `trigger.date`. Si usara la fecha de hoy, las tres ejecuciones del backfill registrarían la misma fecha (hoy) y los tres lunes seguirían sin datos.
 
 **Respuesta 2:** ¿alguna ejecución del backfill necesitó más de un intento? ¿Dónde lo ves en Kestra?
 
-_(tu respuesta)_
+Con una falla de 3 de cada 10, es probable que alguna necesite más de un intento. Se ve en la ejecución, pestaña Gantt o Logs: el task muestra varios intentos (attempts).
 
 **Si terminas antes:** si la estación estuvo caída dos semanas seguidas, ¿subirías `maxAttempts` a 50, o harías un backfill cuando vuelva? ¿Qué problema resuelve cada uno?
 
-_(tu respuesta)_
+Haría un backfill cuando vuelva. El retry resuelve fallas cortas y pasajeras, en segundos o minutos; una caída de dos semanas no se resuelve reintentando 50 veces seguidas, solo ocupa al orquestador. El backfill recupera las fechas perdidas cuando la fuente vuelve.
 
 ## Ejercicio 3: el flow de tu propio proyecto
 
@@ -113,23 +113,23 @@ Usa el mismo patrón de los Ejercicios 1 y 2, aplicado a la ingesta de tu proyec
 
 Confirma con `docker images` que la imagen de tu proyecto existe en tu máquina (si no, vuelve a construirla con `docker build -t <nombre>:<tag> .`). Completa `id`, `namespace`, `containerImage` con el nombre y el tag de tu imagen, y el comando que corre tu script con la ruta completa de su `WORKDIR` (por ejemplo, `python /app/ingesta.py`): Kestra corre los comandos en su propia carpeta de trabajo, no en la de tu imagen. `pullPolicy: NEVER` le dice a Kestra que use la imagen local en vez de buscarla en Docker Hub.
 
-_(tu id, namespace e imagen)_
+El flow del proyecto es `ingest_openalex_bronze`, namespace `pset2` (`psets/proyecto/orquestacion/flows/01_ingest_openalex_bronze.yml`). No corre una imagen propia del proyecto: usa tasks de Snowflake y `docker:27-cli` para correr dbt y Spark en sus contenedores.
 
 ### Paso 2: decide el retry (5 minutos)
 
 Piensa en tu fuente de datos: ¿es una API externa que a veces no responde? ¿un archivo que a veces todavía no está listo? Decide `maxAttempts` e `interval` según qué tan probable y qué tan larga es esa falla, y descomenta el bloque `retry`.
 
-_(tu decisión de retry, y por qué)_
+`maxAttempts: 5` con intervalo de 30 segundos (retry exponencial). La fuente es OpenAlex en S3 y Snowflake: las fallas suelen ser de red o de la bodega arrancando, cortas, así que pocos reintentos espaciados bastan.
 
 ### Paso 3: agrega el trigger Schedule (6 minutos)
 
 Descomenta el bloque `triggers` y elige una expresión cron con la frecuencia que tenga sentido para tu proyecto. No todos los proyectos necesitan correr todos los días.
 
-_(tu expresión cron, y por qué esa frecuencia)_
+`0 6 * * *`, diario a las 6. OpenAlex publica cambios continuamente y el watermark de works hace la carga incremental, así que correr a diario mantiene la OBT al día con cargas pequeñas.
 
 Súbelo desde la raíz de tu fork con `bash laboratorios/semana-04-sesion-01/starter/subir_a_kestra.sh psets/proyecto/orquestacion/flow_proyecto.yml` (sin scripts: ya están en la imagen) y ejecútalo manualmente al menos una vez para confirmar que corre sin errores.
 
-_(qué verificaste, y si encontraste algún error)_
+Se ejecutó manualmente en Kestra del PSet 2 y terminó en SUCCESS; la evidencia está en `psets/proyecto/docs/evidencia_kestra/` y el detalle en `docs/ingesta_kestra.md`.
 
 ## Al terminar
 
@@ -147,4 +147,4 @@ Ya tienes tu pipeline de ingesta corriendo solo, todos los días o con la frecue
 
 Pregunta: ¿cómo sabes si los datos que trajo son datos buenos, o datos con problemas que ningún error de ejecución te va a avisar?
 
-_(tu respuesta)_
+Con validaciones de calidad de datos que corren dentro del pipeline: conteos, nulos, duplicados, rangos y tipos, con pruebas (por ejemplo `dbt test`) que fallen la ejecución si los datos vienen mal aunque el script no dé error.

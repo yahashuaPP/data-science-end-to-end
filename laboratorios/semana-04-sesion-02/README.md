@@ -18,17 +18,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿por qué un modelo puede entrenar sin ningún error y producir métricas razonables, aunque los datos de entrada tengan problemas serios de calidad?**
 
-_(tu respuesta)_
+Porque el modelo no sabe si un dato está mal: aprende de lo que recibe. Duplicados, faltantes rellenados o valores mal codificados no producen errores de ejecución, solo sesgan lo que aprende, y las métricas se calculan sobre los mismos datos con problemas.
 
 **El artículo distingue varias dimensiones de calidad de datos. ¿Cuál te parece más difícil de detectar solo con un vistazo rápido al dataset, sin código?**
 
-_(tu respuesta)_
+La consistencia: el mismo dato escrito de formas distintas (fechas día/mes y mes/día, categorías con mayúsculas distintas, unidades mezcladas). Cada valor parece válido por sí solo; el problema solo se ve comparando filas.
 
 ## Pregunta de apertura
 
 Tu modelo entrena sin ningún error, y las métricas se ven razonables. ¿Eso significa que los datos de entrada estaban bien?
 
-_(tu respuesta)_
+No. Que no haya errores solo dice que los tipos y formas eran aceptables para el código. Los datos pueden tener duplicados, faltantes disfrazados o fechas mal interpretadas, y las métricas se calculan sobre esos mismos datos, así que también pueden estar infladas.
 
 ## Ejercicio 1: diagnóstico completo de un archivo de sensores
 
@@ -36,33 +36,33 @@ Notebook: [`starter/ejercicio1_diagnostico.ipynb`](./starter/ejercicio1_diagnost
 
 **Respuesta 1 (TODO 1), antes de ver la solución:** sin el TODO 1, el notebook dice que quedan 10 filas. Mirando el CSV, ¿cuántas esperas que queden después de quitar las filas repetidas, y con qué método de pandas las contarías antes de quitarlas?
 
-_(tu respuesta)_
+Espero 8: hay 2 filas repetidas (S2 del 1 de febrero y S4 del 2 de febrero). Las contaría con `datos.duplicated().sum()` antes de `drop_duplicates()`.
 
 **Respuesta 2 (TODO 2 y 3):** `isna()` va a contar 1 temperatura faltante. ¿Cuántas esperas después de convertir `temperatura` a número con `errors="coerce"`, y de dónde sale la diferencia?
 
-_(tu respuesta)_
+2: además del vacío de S5, el texto `N/D` de S3 no cuenta como faltante para `isna()` porque es un texto; al convertir con `errors="coerce"` pasa a NaN.
 
 **Respuesta 3 (TODO 4):** sin el TODO 4, el notebook convierte las fechas con `pd.to_datetime` sin indicar formato. ¿Qué fecha le asignó a S3 (`01/02/2026`) y a S8 (`03/02/2026`)? ¿Apareció algún error?
 
-_(tu respuesta)_
+`pd.to_datetime` sin formato lee mes/día: a S3 (`01/02/2026`) le asigna el 2 de enero y a S8 (`03/02/2026`) el 2 de marzo, en vez del 1 y el 3 de febrero. No apareció ningún error: la fecha equivocada pasa en silencio.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota los números que no esperabas)_
+Duplicados: 2, quedan 8 filas. Faltantes de temperatura: 1 antes de convertir y 2 después (`N/D`). Con el formato explícito por grupo, todas las fechas quedan en febrero. Lo que no esperaba: que la fecha mal leída no diera ningún error.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin registro: esta sesión fue antes de que el curso usara este repositorio, y no guardé mi voto.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 ## Ejercicio 2: pedidos de una tienda
 
@@ -70,15 +70,15 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_pedidos.ipynb`](./starter/ejerc
 
 **Respuesta 1:** la columna `monto` usa dos marcadores distintos para un dato que no existe. ¿Cuáles son, y cuántos de ellos contó `isna()` antes de convertir?
 
-_(tu respuesta)_
+`sin dato` y `-`. `isna()` no contó ninguno antes de convertir (0 faltantes en `monto`), porque ambos son texto; después de `to_numeric(errors="coerce")` quedan 2.
 
 **Respuesta 2:** después de quitar los duplicados, el TODO 5 encuentra un `pedido_id` que todavía aparece dos veces. ¿Por qué `duplicated()` no lo marcó? ¿Qué necesitarías saber del negocio para decidir cuál de las dos filas conservar?
 
-_(tu respuesta)_
+P07 aparece dos veces con montos distintos (18.40 y 19.40), y `duplicated()` solo marca filas idénticas en todas las columnas. Para elegir necesitaría saber cuál es la fuente de verdad: si una fila es una corrección posterior del pedido, el monto que se cobró realmente, o la fecha de actualización de cada registro.
 
 **Si terminas antes:** `cantidad` también tiene faltantes, pero `dtypes` la muestra como `float64` aunque todas sus cantidades son enteras. ¿Por qué?
 
-_(tu respuesta)_
+Porque en pandas los faltantes (`NaN`) son un valor de punto flotante, y una columna de enteros con NaN pasa a `float64`. Para enteros con faltantes existe el tipo `Int64`.
 
 ## Ejercicio 3: diagnóstico del dataset de tu proyecto
 
@@ -100,7 +100,7 @@ Responde las preguntas de cada sección del notebook. Para cada problema encontr
 
 **Ruta de tu notebook de diagnóstico en tu fork:**
 
-_(tu respuesta)_
+En GrantMatch el diagnóstico no quedó en un notebook: es el perfilado `psets/proyecto/warehouse/dbt/analyses/data_quality_profile.sql` (duplicados, faltantes y valores inválidos, con ids A01-A15, F01-F03, T01-T02, W01-W09), resumido en `psets/proyecto/calidad/README.md`. La limpieza correspondiente vive en `warehouse/dbt/models/silver/`.
 
 ## Antes de la próxima sesión
 
@@ -108,4 +108,4 @@ Ya diagnosticaste los problemas de calidad de tu dataset.
 
 Pregunta: ¿cómo decides, con evidencia y no solo con intuición, qué variables de ese dataset ayudan a predecir lo que tu proyecto necesita predecir, y cuáles solo parecen ayudar?
 
-_(tu respuesta)_
+Con evidencia medida en datos que el modelo no vio: correlación o información mutua con la etiqueta, importancia por permutación sobre validación, y comparar el desempeño con y sin la variable. También descartar variables que filtran el futuro (target leakage) aunque parezcan predecir muy bien.

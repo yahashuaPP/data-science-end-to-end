@@ -5,11 +5,14 @@
 FROM python:3.11-slim
 WORKDIR /app
 
-# TODO 1: cambia una linea de procesar.py y vuelve a construir: pandas se
-# instala otra vez. Reordena estas lineas para que un cambio en el codigo
-# no repita la instalacion de dependencias.
-COPY . .
-RUN pip install -r requirements.txt
+# TODO 1 (resuelto): primero las dependencias y despues el codigo. Asi un
+# cambio en procesar.py no invalida la capa de pip install.
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY procesar.py .
 
-# TODO 2: la imagen no dice que correr. Define el comando por defecto:
-# python procesar.py
+# TODO 2 (resuelto): comando por defecto.
+CMD ["python", "procesar.py"]
+
+# TODO 3 (resuelto, en el comando de docker run): los datos se montan con un volumen
+#   docker run -v "$(pwd)/datos:/app/datos" procesar-ventas

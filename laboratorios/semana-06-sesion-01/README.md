@@ -23,17 +23,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué distingue a un job de procesamiento por lotes (batch) de un job de procesamiento en tiempo real (streaming)?**
 
-_(tu respuesta)_
+Un job batch procesa un conjunto de datos ya acumulado de una sola vez, normalmente programado (cada noche); un job de streaming procesa cada evento a medida que llega, de forma continua y con baja latencia.
 
 **El artículo describe el procesamiento distribuido como una forma de repartir el trabajo entre varias máquinas o núcleos. ¿Qué problema resuelve repartir el trabajo, que un solo proceso de pandas no resuelve?**
 
-_(tu respuesta)_
+El límite de una sola máquina: pandas carga todo en la memoria de un proceso y usa un núcleo. Repartir el trabajo en particiones permite procesar datos que no caben en una máquina y hacerlo en paralelo, en varios núcleos o máquinas.
 
 ## Pregunta de apertura
 
 Tu pipeline de la Semana 4 lleva semanas acumulando el histórico de tu proyecto. Un día ese archivo pesa más que la memoria RAM de tu laptop. ¿Qué le pasa exactamente a un script de pandas que intenta leerlo con `pd.read_csv()`, y por qué?
 
-_(tu respuesta)_
+Falla con un `MemoryError`, o el sistema empieza a usar swap y el proceso se vuelve lentísimo o lo mata el sistema operativo. `pd.read_csv()` intenta cargar el archivo completo en RAM, y además pandas ocupa varias veces el tamaño del archivo en memoria.
 
 ## Ejercicio 1: ventas por categoría, con Spark
 
@@ -46,33 +46,33 @@ python3 ejercicio1_spark.py
 
 **Respuesta 1 (TODO 1), antes de ver la solución:** con el filtro escrito, `spark.read.csv(...)` y `.filter(...)` todavía no ejecutan nada. ¿En qué línea del script se lee de verdad el archivo?
 
-_(tu respuesta)_
+En la primera acción: `electronica.count()` en el Paso 1. `read.csv` (salvo `inferSchema`, que da una pasada para adivinar tipos) y `filter` solo arman el plan; Spark es perezoso y ejecuta cuando una acción (`count`, `show`, `write`) pide un resultado.
 
 **Respuesta 2 (TODO 2 y 3):** ¿qué método de la API de Spark esperas que sea el equivalente del `GROUP BY` de SQL que usaste con DuckDB? ¿Cuántas filas tendrá `resumen`?
 
-_(tu respuesta)_
+`groupBy(...).agg(...)`. `resumen` tendrá 3 filas, una por categoría: electrónica, hogar y ropa.
 
 **Respuesta 3 (TODO 4):** cuando `resumen.write.csv(...)` corre, ¿esperas un solo archivo `.csv`, como `df.to_csv()` de pandas, o algo distinto?
 
-_(tu respuesta)_
+Algo distinto: una carpeta `resumen_por_categoria/` con un archivo `part-*.csv` por partición y un archivo `_SUCCESS` (más archivos `.crc`), porque cada partición escribe su parte en paralelo.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota los números y lo que apareció en `resumen_por_categoria/`)_
+Particiones de lectura: 1. Electrónica: 3 ventas. Resumen: electrónica 3 ventas y 676.5, hogar 5 y 215.23, ropa 4 y 214.92. En `resumen_por_categoria/` apareció un `part-00000-...csv`, `_SUCCESS` y sus `.crc`: con un archivo tan pequeño, una sola partición.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin registro: esta sesión fue antes de que el curso usara este repositorio, y no guardé mi voto.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 ## Ejercicio 2: costo de envíos por ciudad
 
@@ -84,15 +84,15 @@ python3 ejercicio2_envios.py
 
 **Respuesta 1:** ¿qué ciudad tiene el costo total más alto, y cuántos envíos quedaron fuera por no estar entregados?
 
-_(tu respuesta)_
+Guayaquil, con 4 envíos y costo total 48.0. Quedaron fuera 4 de los 14 envíos por no estar entregados (quedan 10).
 
 **Respuesta 2:** en el TODO 5, pandas leyó el archivo completo en memoria. ¿Por qué tiene sentido verificar contra pandas en este archivo, y por qué no lo harías con el histórico de la pregunta de apertura, el que ya no cabe en la RAM de tu laptop?
 
-_(tu respuesta)_
+Porque este archivo es pequeño y cabe en memoria: pandas sirve como cálculo independiente para confirmar que la lógica de Spark está bien (96.75 en ambos). Con el histórico que no cabe en RAM, pandas fallaría por memoria; ahí se verificaría sobre una muestra, o con controles agregados como conteos y totales.
 
 **Si terminas antes:** en el Ejercicio 1, `monto_total` de hogar salió `215.23000000000002`. ¿Es un error de Spark? ¿Lo verías también con pandas?
 
-_(tu respuesta)_
+No es un error de Spark: es la representación de punto flotante binario (los decimales como 7.38 no tienen representación exacta). Pandas sumando los mismos `float64` da el mismo resultado; se resuelve redondeando al mostrar o usando tipos decimales.
 
 ## Ejercicio 3: reescribe una transformación de tu proyecto como job de Spark
 
@@ -102,19 +102,19 @@ Elige una transformación de pandas que ya escribiste sobre el archivo históric
 
 Reemplaza la ruta del archivo histórico real de tu proyecto.
 
-_(tu ruta de archivo, y cuántas filas leyó Spark)_
+`psets/proyecto/procesamiento/job_spark.py`, sobre `data/processed/pares_proyecto.csv`. Spark lo leyó en 4 particiones: 100.000 filas.
 
 ### Paso 2: reescribe tu transformación (10 minutos)
 
 Con `withColumn()` para la columna calculada y `groupBy().agg()` para la agregación, reproduce exactamente el mismo cálculo que ya hacías con pandas.
 
-_(tu transformación, y qué pregunta de tu proyecto responde)_
+La columna `funder_en_pais_autor` (el país del financiador está entre los de los autores), igual que `agregar_features` de `modelado/pipeline_proyecto.py`, agregada por país del financiador sobre los pares pertinentes. Responde en qué países de financiador los awards se quedan con autores del mismo país.
 
 ### Paso 3: corre el job y compara contra pandas (5 minutos)
 
 Confirma que el resultado de Spark coincide con el resultado que ya conocías de pandas.
 
-_(qué mostró tu job, y si coincidió con lo que esperabas)_
+Estados Unidos 18.795 pares pertinentes (92.9 % del mismo país), China 11.361 (96.0 %), Reino Unido 3.857 (89.5 %). Coincidió exactamente con pandas en los 96 países: mismos conteos y diferencia máxima de fracción 0. Lo que no esperaba: 2.340 pares pertinentes sin país de financiador (`NULL`).
 
 ## Antes de la próxima sesión
 
@@ -122,4 +122,4 @@ Ya reescribiste una transformación de tu proyecto para que corra en particiones
 
 Pregunta: hoy procesaste un histórico ya acumulado, de una sola vez. ¿Qué pasa si tu proyecto necesita reaccionar a cada dato nuevo apenas llega, sin esperar a que se acumule un lote?
 
-_(tu respuesta)_
+Hace falta procesamiento en streaming: un sistema de mensajes como Kafka recibe cada evento apenas ocurre y consumidores lo procesan uno a uno (o en micro-lotes), en vez de esperar a la corrida nocturna.

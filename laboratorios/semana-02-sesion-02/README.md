@@ -12,11 +12,11 @@ Antes de la sesión, responde por tu cuenta a partir de la lectura previa:
 
 **¿Qué es el ORA Score y qué dos probabilidades combina?**
 
-_(tu respuesta)_
+Es una estimación de la probabilidad de éxito de un proyecto: P(S) = P(T) × P(C), la probabilidad de éxito técnico por la probabilidad de que el negocio adopte el resultado.
 
 **¿Por qué evaluar solo la viabilidad técnica no alcanza para aprobar un proyecto?**
 
-_(tu respuesta)_
+Porque un modelo que funciona técnicamente no sirve si nadie lo usa o si el negocio no cambia ninguna decisión con él. Si P(C) es baja, el producto P(T) × P(C) también lo es.
 
 ## Ejercicio 1: un filtro de spam
 
@@ -24,15 +24,15 @@ Enunciado: un servicio de correo quiere reducir el spam que llega a la bandeja d
 
 **Respuesta 1, antes de ver la solución:** con lo que sabes de viabilidad técnica y de negocio, ¿qué predicción y qué datos usarías aquí?
 
-_(tu respuesta)_
+Predecir si un correo es spam, con correos marcados por los usuarios como etiqueta.
 
 **Respuesta 2:** aunque este proyecto parece sencillo y viable, ¿qué riesgo le pondrías?
 
-_(tu respuesta)_
+Que los spammers cambien sus mensajes para evadir el filtro (adversarial), y que un falso positivo esconda un correo importante y el usuario deje de confiar en el filtro.
 
 **La formulación completa, tal como la resuelvo yo:**
 
-_(anota aquí la viabilidad técnica, la viabilidad de negocio y los dos riesgos, mientras se revisan en clase)_
+Viabilidad técnica alta: hay muchos datos etiquetados por los usuarios. Viabilidad de negocio alta: la acción (mover a spam) es automática. Riesgos: evasión de los spammers y falsos positivos en correos importantes.
 
 ## Ejercicio 2: una cadena de clínicas dentales
 
@@ -40,33 +40,33 @@ Enunciado: una cadena de clínicas dentales quiere que un sistema recomiende aut
 
 **Respuesta 1, antes de ver la solución:** comparado con el filtro de spam del Ejercicio 1, ¿qué esperas que sea más difícil de conseguir en este caso?
 
-_(tu respuesta)_
+Los datos y las etiquetas: historiales clínicos con buena calidad, permisos para usarlos, y saber qué tratamiento fue el correcto, cosa que no queda registrada de forma clara.
 
 **Respuesta 2:** ¿qué podría salir mal con la forma en que se entrenó este sistema, si solo se probó en una sucursal?
 
-_(tu respuesta)_
+Que aprendiera los hábitos de esa sucursal (sus dentistas, su tipo de pacientes, sus precios) y no generalice a las demás.
 
 **La formulación completa, tal como la resuelvo yo:**
 
-_(anota aquí la viabilidad técnica, la viabilidad de negocio y los dos riesgos, mientras se revisan en clase)_
+Viabilidad técnica media: datos sensibles y etiquetas dudosas. Viabilidad de negocio dudosa: el dentista decide y puede ignorar la recomendación. Riesgos: no generalizar fuera de la sucursal de entrenamiento y recomendar tratamientos por rentabilidad y no por necesidad.
 
 ## Durante la discusión socrática: el caso IBM Watson for Oncology y Stitch Fix
 
 **Pregunta de apertura:** ¿a cuál de los dos casos (Watson o Stitch Fix) se parece más el riesgo de generalización que identificaste en el Ejercicio 2?
 
-_(tu respuesta)_
+A Watson for Oncology: se entrenó con casos de un solo hospital y no generalizó a otros contextos.
 
 **Tu voto** (A, B, C o D):
 
-_(tu voto)_
+Sin registro: esta sesión fue antes de que el curso usara este repositorio, y no guardé mi voto.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Sin registro (ver arriba).
 
 ## Ejercicio 3: tu propio proyecto
 
@@ -80,7 +80,7 @@ Hazle a tu compañero, sobre su proyecto, exactamente esta pregunta, y anota lo 
 
 Respuesta de tu compañero sobre tu proyecto:
 
-_(anota aquí, con la mayor especificidad posible: qué supuesto se rompió, no una razón genérica)_
+Nadie usó las recomendaciones porque los awards recomendados ya estaban cerrados cuando llegaban, o eran de países donde el investigador no podía postular. El supuesto que se rompe es que un award pertinente es también uno al que el investigador puede postular a tiempo.
 
 ### Paso 2: Canvas de Viabilidad y Riesgos (6 minutos, individual)
 
@@ -92,7 +92,7 @@ Incluye al menos dos riesgos, cada uno con el supuesto concreto que rompe (no un
 
 Intercambia tu canvas con tu pareja. Anota una pregunta o una duda sobre el suyo:
 
-_(tu pregunta)_
+Anoto la duda sobre el canvas de mi pareja: ¿cómo va a saber si el resultado fue bueno sin un grupo de comparación?
 
 ## Antes de la próxima sesión
 
@@ -100,4 +100,4 @@ El Canvas que llenaste hoy es la base directa del **PSet 1: Propuesta del proyec
 
 Pregunta: si tu proyecto es viable y ya conoces sus riesgos principales, ¿por qué un notebook que funciona perfecto en mi laptop podría fallar por completo en la tuya?
 
-_(tu respuesta)_
+Porque el entorno es distinto: otra versión de Python o de las librerías, otro sistema operativo, rutas de archivos que solo existen en mi máquina o variables de entorno que no están en la tuya. Un contenedor resuelve eso.

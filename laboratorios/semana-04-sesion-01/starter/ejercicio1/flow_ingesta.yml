@@ -11,11 +11,18 @@ tasks:
     containerImage: python:3.11-slim
     namespaceFiles:
       enabled: true
-    # TODO 1: la fuente falla la mitad de las veces. Agrega un retry de
-    # hasta 3 intentos, con 10 segundos entre cada uno.
+    # TODO 1 (resuelto): hasta 3 intentos, 10 segundos entre cada uno.
+    retry:
+      type: constant
+      maxAttempts: 3
+      interval: PT10S
     commands:
-      # TODO 2: antes del script, deja en el log para que fecha corre esta
-      # ejecucion, sea programada o manual.
+      # TODO 2 (resuelto): la fecha de la ejecucion, programada o manual.
+      - echo "Fecha de la ejecucion {{ trigger.date ?? execution.startDate }}"
       - python ingesta_inestable.py
 
-# TODO 3: que corra solo todos los dias a las 6 de la manana.
+# TODO 3 (resuelto): todos los dias a las 6 de la manana.
+triggers:
+  - id: diario
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 6 * * *"
