@@ -82,7 +82,7 @@ Lo explica **`reservation_status`** (`Canceled`, `Check-Out` o `No-Show`): es el
 
 **Respuesta 3 (después del TODO 5):** ¿qué modelo gana, con qué umbral y qué costo? ¿Cuánto ahorra, en euros y en porcentaje, frente a no sobrevender nunca?
 
-Gana el **bosque aleatorio**, con umbral **0.5**: costo de 421 900 € en validación, recall 0.581 y precisión 0.849. La logística queda en 444 100 € (umbral 0.55, recall 0.496). No sobrevender nunca cuesta 673 600 €. El bosque ahorra **251 700 €, un 37.4 %**.
+Gana el **bosque aleatorio**, con umbral **0.5**: costo de 421 900 € en validación, recall 0.581 y precisión 0.849. La logística queda en 444 600 € (umbral 0.55, recall 0.496). No sobrevender nunca cuesta 673 600 €. El bosque ahorra **251 700 €, un 37.4 %**.
 
 ## Etapa 3: registrar
 
@@ -231,7 +231,7 @@ Necesito tres decisiones:
 - [x] `python comprobar.py` dice `OK` en las cinco etapas.
 - [x] `pytest -v` pasa.
 - [x] Las nueve respuestas y la Etapa 6 están escritas, con sus números.
-- [ ] Hiciste commit y push de `starter/` y de este README a tu fork (`hotel.duckdb` y el registro de MLflow no se suben).
+- [x] Hiciste commit y push de `starter/` y de este README a tu fork (`hotel.duckdb` y el registro de MLflow no se suben).
 
 **Si terminas antes:** agrega `assigned_room_type` a `CATEGORICAS`, vuelve a correr `entrenar.py` y compara el costo. ¿Cuándo se conoce el tipo de habitación asignada? ¿La usarías para puntuar la semana?
 
